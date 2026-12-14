@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Hot 100 离线刷题</title>
+<meta name="description" content="离线刷热题 100，在浏览器里用 Python 运行和判题。">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171a20" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hot100">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+  // 尽早设置主题，避免闪烁
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('h100:settings') || '{}');
+      var t = s.theme || 'auto';
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body data-page="home">
+<header class="topbar">
+  <button class="icon-btn" id="backBtn" aria-label="返回题目列表" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="title" id="title">Hot 100 离线刷题</div>
+  <button class="pill" id="pyPill" data-s="loading" title="Python 运行环境"><i class="dot"></i><b>Python</b></button>
+  <button class="pill" id="offPill" data-s="loading" title="离线缓存"><i class="dot"></i><b>离线</b></button>
+  <button class="icon-btn" id="settingsBtn" aria-label="设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main id="view"><div class="home"><div class="empty">正在加载题库…</div></div></main>
+
+<div class="kbar" id="kbar" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="settings">
+  <div class="dlg-head">
+    <h2>设置</h2>
+    <button class="icon-btn" id="closeSettings" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <div class="set-row">
+      <div class="lbl">代码字号</div>
+      <div class="stepper">
+        <button class="btn small" data-font="-1" aria-label="减小字号">A−</button>
+        <span id="fontVal">14</span>
+        <button class="btn small" data-font="1" aria-label="增大字号">A+</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="lbl">外观</div>
+      <select id="themeSel">
+        <option value="auto">跟随系统</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="lbl">符号快捷键栏<small>编辑代码时在键盘上方显示 Tab、括号、冒号等按键</small></div>
+      <select id="kbarSel">
+        <option value="auto">触屏设备显示</option>
+        <option value="always">总是显示</option>
+        <option value="never">不显示</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="lbl">语法高亮<small>如果光标和文字对不齐，可以关掉高亮</small></div>
+      <select id="hlSel">
+        <option value="on">开启</option>
+        <option value="off">关闭</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="lbl">清除进度<small>删除所有题目的代码和通过记录</small></div>
+      <button class="btn small danger" id="resetAll">清除</button>
+    </div>
+    <div class="about" id="about"></div>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
