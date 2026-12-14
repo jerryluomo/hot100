@@ -1,9 +1,12 @@
-# 每次推送到 main 分支，就把 site 文件夹发布到 GitHub Pages
+# 每次推送到 main 分支且 site 文件夹有改动，就把它发布到 GitHub Pages
 name: 部署到 GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:

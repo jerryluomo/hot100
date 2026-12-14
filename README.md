@@ -12,26 +12,13 @@
 
 ---
 
-## 一、把它放到网上（只需做一次）
+## 一、网址
 
-iPhone 只能从 **HTTPS 网址**安装 PWA，所以要先把 `site` 文件夹放到一个免费的静态网站上。下面用 GitHub Pages，全程在电脑浏览器里完成。
+已经部署在 GitHub Pages：**<https://jerryluomo.github.io/hot100/>**
 
-1. 注册 / 登录 GitHub，点右上角 **+ → New repository**。
-   - 名字随便起，比如 `hot100`
-   - 选 **Public**（免费账号的 GitHub Pages 需要公开仓库，任何知道网址的人都能打开这个网站）
-   - 点 **Create repository**
-2. 在新仓库页面点 **uploading an existing file**（或 **Add file → Upload files**）。
-3. 打开电脑上的 `site` 文件夹，**全选里面的所有内容**（包括 `pyodide`、`icons` 两个子文件夹和 `.nojekyll`），拖进网页。
-   - 拖的是 `site` 里面的东西，不是 `site` 文件夹本身
-   - 最大的文件 `pyodide.asm.wasm` 约 9.6 MB，在 GitHub 网页上传的上限以内
-4. 等文件列表都出来后，点页面底部的 **Commit changes**。
-5. 进入仓库的 **Settings → Pages**：
-   - Source 选 **Deploy from a branch**
-   - Branch 选 **main**，文件夹选 **/ (root)**，点 **Save**
-6. 等 1～2 分钟，刷新这个页面，顶部会显示网址，形如
-   `https://你的用户名.github.io/hot100/`。先用电脑打开确认能看到题目列表。
-
-也可以用 Cloudflare Pages 或 Netlify：新建站点时直接上传 `site` 文件夹即可，不需要任何构建命令。
+- 源码仓库（公开）：<https://github.com/jerryluomo/hot100>
+- 每次往 `main` 分支推送了 `site` 文件夹里的改动，GitHub Actions 会自动把它重新发布到上面的网址，大约 1 分钟（见 `.github/workflows/pages.yml`）。
+- 想换个地方部署的话，Cloudflare Pages 或 Netlify 也行：新建站点时直接上传 `site` 文件夹，不需要任何构建命令。
 
 ## 二、装到 iPhone / iPad 上
 
@@ -66,15 +53,23 @@ iPhone 只能从 **HTTPS 网址**安装 PWA，所以要先把 `site` 文件夹�
 
 ## 五、以后更新
 
-改了题目或代码后，在电脑上运行：
+改了题目或代码后，在项目文件夹里运行：
 
 ```
 python build/build.py
 ```
 
-它会重新生成 `site/problems.json`，并自动更新 `site/sw.js` 里的版本号。然后把改过的文件（至少是 `sw.js`）重新上传到 GitHub 仓库覆盖旧文件。
+它会重新生成 `site/problems.json`，并自动更新 `site/sw.js` 里的版本号。然后推送到 GitHub：
 
-手机上下次联网打开应用时，会在后台下载新版本，并提示「已下载新版本 · 立即刷新」。Python 运行环境不会重复下载。
+```
+git add -A
+git commit -m "更新题目"
+git push
+```
+
+不想用命令行的话，也可以在仓库网页上进入 `site` 文件夹，用 **Add file → Upload files** 上传改过的文件覆盖旧文件（至少要包括 `sw.js`）。
+
+推送后大约 1 分钟网站就更新了。手机上下次联网打开应用时，会在后台下载新版本，并提示「已下载新版本 · 立即刷新」；Python 运行环境不会重复下载。
 
 ## 六、在电脑上预览
 
